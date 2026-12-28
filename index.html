@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loader Yogz - PUBG Mobile Mod Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#06080e; --card:rgba(15,23,42,.75); --line:rgba(255,255,255,.08);
+    --cyan:#00d2ff; --blue:#007aff; --em:#10b981; --amber:#f59e0b; --rose:#f43f5e;
+    --txt:#f8fafc; --mut:#94a3b8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);background-image:radial-gradient(circle at 15% 15%,rgba(0,210,255,.08),transparent 40%),radial-gradient(circle at 85% 85%,rgba(121,40,202,.08),transparent 40%);color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;line-height:1.5;padding-bottom:60px}
+  .wrap{max-width:1000px;margin:0 auto;padding:20px 14px}
+  .card{background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;margin-bottom:18px;border-radius:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#00d2ff,#007aff);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;box-shadow:0 4px 16px rgba(0,210,255,.35)}
+  .brand h1{font-size:1.15rem;font-weight:800;letter-spacing:-.5px;background:linear-gradient(to right,#fff,#a5f3fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .brand p{font-size:.75rem;color:var(--mut)}
+  .tabs{display:flex;gap:8px}
+  .tab{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
+  .tab.on{background:rgba(0,210,255,.15);border-color:rgba(0,210,255,.5);color:#a5f3fc}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px}
+  .stat{padding:14px 16px}
+  .stat small{display:block;font-size:.68rem;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+  .stat b{font-size:.95rem;font-weight:600;word-break:break-word}
+  .hl{color:#a5f3fc}
+  .sec{padding:18px;margin-bottom:16px}
+  .sec h2{font-size:.95rem;font-weight:700;margin-bottom:4px}
+  .sec .sub{font-size:.75rem;color:var(--mut);margin-bottom:12px}
+  input,textarea,select{width:100%;background:#0b1120;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 12px;color:#fff;font-family:inherit;font-size:.85rem;outline:none}
+  input:focus,textarea:focus{border-color:rgba(0,210,255,.5)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1;min-width:160px}
+  label{display:block;font-size:.72rem;color:var(--mut);margin:10px 0 4px}
+  button.go{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border:none;border-radius:12px;font:inherit;font-weight:700;font-size:.88rem;color:#fff;background:linear-gradient(135deg,#00c6ff,#007aff);cursor:pointer;box-shadow:0 4px 16px rgba(0,122,255,.35)}
+  button.go:disabled{opacity:.5;cursor:default}
+  button.ghost{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#cbd5e1;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer}
+  button.danger{padding:6px 12px;border-radius:8px;border:1px solid rgba(244,63,94,.35);background:rgba(244,63,94,.14);color:#fb7185;font:inherit;font-size:.75rem;font-weight:600;cursor:pointer}
+  .gate{max-width:420px;margin:60px auto;padding:30px 24px;text-align:center}
+  .gate h2{font-size:1.2rem;font-weight:800;margin-bottom:6px}
+  .gate p{font-size:.8rem;color:var(--mut);margin-bottom:18px}
+  .gate input{text-align:center;font-family:'JetBrains Mono',monospace;letter-spacing:1px;font-size:.95rem;padding:14px}
+  .msg{font-size:.78rem;margin-top:10px;min-height:18px}
+  .ok{color:#4ade80}.err{color:#f87171}.warn{color:#facc15}.inf{color:#38bdf8}
+  .warnbox{padding:12px 14px;border-radius:12px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);color:#fde68a;font-size:.8rem;margin-bottom:14px}
+  .dl{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .dl a{flex:1;min-width:200px;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:700;font-size:.85rem;color:#fff;background:rgba(16,185,129,.18);border:1px solid rgba(16,185,129,.45)}
+  .dl a.fl{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.45)}
+  ol.steps{font-size:.8rem;color:#cbd5e1;padding-left:18px;line-height:1.9}
+  .key-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.06);border-radius:10px;margin-bottom:8px;font-size:.78rem;font-family:'JetBrains Mono',monospace;flex-wrap:wrap}
+  .key-item .meta{color:var(--mut);font-family:'Plus Jakarta Sans',sans-serif;font-size:.72rem;display:block;margin-top:2px}
+  .bad{color:#fb7185}.good{color:#4ade80}
+  .log{font-family:'JetBrains Mono',monospace;font-size:.72rem;background:rgba(0,0,0,.5);border:1px solid var(--line);border-radius:12px;padding:12px;height:200px;overflow:auto;line-height:1.6}
+  .dz{display:flex;gap:12px}
+  .dz>div{flex:1;padding:18px;border:1px dashed rgba(255,255,255,.15);border-radius:12px;text-align:center;font-size:.78rem;color:var(--mut);cursor:pointer}
+  .dz>div:hover{border-color:rgba(0,210,255,.5)}
+  .dz>div.has{border-color:rgba(16,185,129,.6);color:#a7f3d0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <div class="brand">
+      <div class="logo">Y</div>
+      <div><h1>LOADER YOGZ</h1><p>PUBG Mobile Mod Distributor</p></div>
+    </div>
+    <div class="tabs">
+      <button class="tab on" data-view="loader">Loader</button>
+      <button class="tab" data-view="admin">Admin</button>
+    </div>
+  </header>
+
+  <!-- ================= LOADER (MEMBER) ================= -->
+  <section id="vLoader">
+    <div id="gate" class="card gate">
+      <h2>Masukkan Key Member</h2>
+      <p>Key didapat dari admin. Tanpa key, mod tidak bisa diunduh.</p>
+      <input id="keyInput" placeholder="YOGZ-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+      <div style="margin-top:14px"><button class="go" id="loginBtn" style="width:100%">Login</button></div>
+      <div class="msg" id="gateMsg"></div>
+    </div>
+
+    <div id="memberArea" hidden>
+      <div class="grid">
+        <div class="card stat"><small>Versi</small><b class="hl" id="mVer">-</b></div>
+        <div class="card stat"><small>Member</small><b id="mName">-</b></div>
+        <div class="card stat"><small>Key Exp</small><b id="mExp">-</b></div>
+      </div>
+      <div class="sec card">
+        <h2>Detail Mod</h2>
+        <div class="sub" id="mDetail">-</div>
+        <div class="warnbox" id="mWarn" hidden></div>
+        <div class="dl">
+          <a id="dlPak" href="#" target="_blank">⬇ Download PAK</a>
+          <a id="dlFlist" href="#" target="_blank" class="fl">⬇ Download FLIST</a>
+        </div>
+        <div class="dl" style="margin-top:10px">
+          <a id="dlVpn" href="#" target="_blank" style="background:rgba(168,85,247,.18);border-color:rgba(168,85,247,.45)">🔐 Download VPN Profile (.mobileconfig)</a>
+        </div>
+      </div>
+      <div class="sec card">
+        <h2>Cara Install</h2>
+        <ol class="steps">
+          <li>Download file PAK, FLIST, dan VPN profile di atas.</li>
+          <li>Install VPN profile dulu: buka file <b>Yogz_VPN.mobileconfig</b> → Settings → Profile Downloaded → Install (masukkan passcode).</li>
+          <li>Buka folder dokumentasi game: Files → On My iPhone → PUBG Mobile → Documents.</li>
+          <li>Hapus patched game_patch lama, lalu paste file PAK + FLIST baru.</li>
+          <li>Pastikan VPN <b>Yogz VPN</b> aktif di Settings → VPN, lalu jalankan game.</li>
+        </ol>
+        <div class="msg" id="cfgNote" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ADMIN ================= -->
+  <section id="vAdmin" hidden>
+    <div class="sec card">
+      <h2>Konfigurasi Repo</h2>
+      <div class="sub">Isi repo GitHub kamu sendiri. Tersimpan di browser.</div>
+      <div class="row">
+        <div><label>Owner</label><input id="cfOwner" placeholder="username-github"></div>
+        <div><label>Repo</label><input id="cfRepo" placeholder="yogz-loader"></div>
+        <div><label>Branch</label><input id="cfBranch" value="main"></div>
+      </div>
+      <label>GitHub Token (PAT)</label>
+      <input id="cfToken" type="password" placeholder="ghp_..." autocomplete="off">
+      <div style="margin-top:12px"><button class="go" id="saveCfg">Simpan &amp; Refresh</button></div>
+      <div class="msg" id="cfgMsg"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card stat"><small>Versi</small><b class="hl" id="statVer">-</b></div>
+      <div class="card stat"><small>PAK</small><b id="statPak">-</b></div>
+      <div class="card stat"><small>FLIST</small><b id="statFlist">-</b></div>
+      <div class="card stat"><small>Key Aktif</small><b id="statKeys">-</b></div>
+    </div>
+
+    <div class="sec card">
+      <h2>Upload Mod (PAK / FLIST)</h2>
+      <div class="sub">Format file di repo: version.json + waring.json + keys.json</div>
+      <div class="dz">
+        <div id="dzPak">📦 Klik/pilih file .pak<input type="file" id="fPak" accept=".pak" hidden></div>
+        <div id="dzFlist">📄 Klik/pilih file .flist<input type="file" id="fFlist" accept=".flist" hidden></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div><label>Nama file PAK di repo</label><input id="tPak" placeholder="game_patch_4.7.0.21769.pak"></div>
+        <div><label>Nama file FLIST di repo</label><input id="tFlist" placeholder="apollo_reslist.flist"></div>
+      </div>
+      <div class="row">
+        <div><label>Versi</label><input id="tVer" placeholder="v1.0.0"></div>
+        <div><label>Tanggal (DD/MM/YYYY)</label><input id="tDate"></div>
+      </div>
+      <label>Detail / Deskripsi</label>
+      <textarea id="tDetail" rows="2" placeholder="Mod optimasi performa, unlock FPS, anti shake"></textarea>
+      <label>Peringatan (warning)</label>
+      <textarea id="tWarn" rows="2" placeholder="Hapus semua patch lama sebelum install"></textarea>
+      <div style="margin-top:14px"><button class="go" id="btnUpload">⬆ Upload &amp; Update version.json</button></div>
+    </div>
+
+    <div class="sec card">
+      <h2>System Key Member</h2>
+      <div class="sub">Generate key, atur nama &amp; masa aktif. Disimpan di keys.json.</div>
+      <div class="row">
+        <div><label>Nama Member</label><input id="kName" placeholder="Nama pembeli"></div>
+        <div><label>Berlaku sampai (YYYY-MM-DD)</label><input id="kExp" type="date"></div>
+        <div style="flex:0 0 auto;display:flex;align-items:flex-end"><button class="go" id="btnGenKey">+ Generate Key</button></div>
+      </div>
+      <div class="msg" id="keyMsg"></div>
+      <div id="keyList" style="margin-top:14px"></div>
+    </div>
+
+    <div class="sec card">
+      <h2>Log</h2>
+      <div class="log" id="logBox"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* =========================================================
+   LOADER YOGZ  —  single-file web app (GitHub Pages ready)
+   Data files di root repo:
+     version.json  : {"pak_file","flist_file","version","update_date","detail"}
+     waring.json   : {"warning","update_date"}
+     keys.json     : {"keys":[{"key","nama","expired":"YYYY-MM-DD","aktif":true}]}
+   ponytail: validasi key di sisi klien (keys.json publik). Cukup untuk
+   skala kecil; upgrade ke Cloudflare Worker (validasi server) kalau
+   keys.json mulai dibagikan. /sesuatu yang perlu privasi.
+   ========================================================= */
+
+const CFG_KEY = 'yogz_cfg';
+const SESS_KEY = 'yogz_session';
+
+// ---------- config ----------
+function getCfg() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    return {
+      owner: c.owner || 'ISI_OWNER_GITHUB',
+      repo: c.repo || 'yogz-loader',
+      branch: c.branch || 'main',
+      token: c.token || ''
+    };
+  } catch { return { owner: 'ISI_OWNER_GITHUB', repo: 'yogz-loader', branch: 'main', token: '' }; }
+}
+function saveCfg(c) { localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
+function rawBase(c) { return `https://raw.githubusercontent.com/${c.owner}/${c.repo}/${c.branch}`; }
+function apiBase(c) { return `https://api.github.com/repos/${c.owner}/${c.repo}/contents`; }
+
+const $ = id => document.getElementById(id);
+const todayStr = () => new Date().toISOString().slice(0, 10);
+
+// ---------- log (admin) ----------
+function log(msg, cls = 'inf') {
+  const el = $('logBox'); if (!el) return;
+  const d = document.createElement('div');
+  d.className = cls; d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+
+// ---------- key logic (pure, tested) ----------
+function genKey() {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const r = new Uint32Array(12); crypto.getRandomValues(r);
+  let s = ''; for (let i = 0; i < 12; i++) { s += abc[r[i] % abc.length]; if (i % 4 === 3 && i < 11) s += '-'; }
+  return 'YOGZ-' + s;
+}
+function checkKey(keys, input) {
+  const q = (input || '').trim().toUpperCase();
+  if (!q) return { ok: false, reason: 'Key kosong.' };
+  const k = (keys || []).find(x => (x.key || '').toUpperCase() === q);
+  if (!k) return { ok: false, reason: 'Key tidak terdaftar.' };
+  if (k.aktif === false) return { ok: false, reason: 'Key sudah dinonaktifkan.' };
+  if (k.expired && k.expired < todayStr()) return { ok: false, reason: 'Key kedaluwarsa (' + k.expired + ').' };
+  return { ok: true, data: k };
+}
+
+// ---------- raw fetch ----------
+async function getJson(path) {
+  const c = getCfg();
+  const res = await fetch(`${rawBase(c)}/${path}?t=${Date.now()}`);
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  return res.json();
+}
+
+// ---------- github write ----------
+const b64 = s => btoa(unescape(encodeURIComponent(s)));
+async function putFile(path, contentBase64, message) {
+  const c = getCfg();
+  if (!c.token) throw new Error('Token GitHub belum diisi.');
+  const h = { Authorization: `Bearer ${c.token}`, 'Content-Type': 'application/json' };
+  let sha;
+  const cur = await fetch(`${apiBase(c)}/${encodeURIComponent(path)}?ref=${c.branch}`, { headers: h });
+  if (cur.ok) { sha = (await cur.json()).sha; }
+  const body = { message, content: contentBase64, branch: c.branch };
+  if (sha) body.sha = sha;
+  const res = await fetch(`${apiBase(c)}/${encodeURIComponent(path)}`, { method: 'PUT', headers: h, body: JSON.stringify(body) });
+  if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.message || `HTTP ${res.status}`); }
+  return res.json();
+}
+const fileB64 = file => new Promise((ok, bad) => {
+  const fr = new FileReader();
+  fr.onload = () => ok(String(fr.result).split(',')[1]);
+  fr.onerror = () => bad(new Error('Gagal baca file'));
+  fr.readAsDataURL(file);
+});
+
+// ---------- tabs ----------
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $('vLoader').hidden = t.dataset.view !== 'loader';
+  $('vAdmin').hidden = t.dataset.view !== 'admin';
+  if (t.dataset.view === 'admin') { loadAdminCfg(); refreshAdmin(); }
+});
+
+// ---------- LOADER ----------
+async function loadMember() {
+  let keys;
+  try { keys = (await getJson('keys.json')).keys || []; }
+  catch (e) { $('gateMsg').className = 'msg err'; $('gateMsg').textContent = 'Gagal ambil keys.json — repo belum diset?'; return; }
+  const res = checkKey(keys, $('keyInput').value);
+  if (!res.ok) { $('gateMsg').className = 'msg err'; $('gateMsg').textContent = '❌ ' + res.reason; return; }
+  localStorage.setItem(SESS_KEY, res.data.key);
+  showMember(res.data);
+}
+function showMember(k) {
+  $('gate').hidden = true; $('memberArea').hidden = false;
+  $('mName').textContent = k.nama || 'Member';
+  $('mExp').textContent = k.expired || 'Lifetime';
+  refreshMemberVersion();
+}
+async function refreshMemberVersion() {
+  try {
+    const v = await getJson('version.json');
+    $('mVer').textContent = v.version || '-';
+    $('mDetail').textContent = (v.update_date ? 'Update ' + v.update_date + ' — ' : '') + (v.detail || '');
+    const c = getCfg();
+    if (v.pak_file) $('dlPak').href = `${rawBase(c)}/${v.pak_file}`;
+    if (v.flist_file) $('dlFlist').href = `${rawBase(c)}/${v.flist_file}`;
+    $('dlVpn').href = `${rawBase(c)}/${v.vpn_file || 'Yogz_VPN.mobileconfig'}`;
+    try {
+      const w = await getJson('waring.json');
+      if (w.warning || w.notice_vi) { $('mWarn').hidden = false; $('mWarn').textContent = '⚠ ' + (w.notice_vi || w.warning); }
+    } catch {}
+  } catch (e) { $('mDetail').textContent = 'version.json belum ada di repo.'; }
+}
+$('loginBtn').onclick = loadMember;
+$('keyInput').onkeydown = e => { if (e.key === 'Enter') loadMember(); };
+
+// auto-login bila session tersimpan
+(async () => {
+  const saved = localStorage.getItem(SESS_KEY);
+  if (!saved) return;
+  try {
+    const keys = (await getJson('keys.json')).keys || [];
+    const res = checkKey(keys, saved);
+    if (res.ok) showMember(res.data); else localStorage.removeItem(SESS_KEY);
+  } catch {}
+})();
+
+// ---------- ADMIN ----------
+function loadAdminCfg() {
+  const c = getCfg();
+  $('cfOwner').value = c.owner; $('cfRepo').value = c.repo;
+  $('cfBranch').value = c.branch; $('cfToken').value = c.token;
+  if (!$('tDate').value) $('tDate').value = new Date().toLocaleDateString('en-GB');
+}
+$('saveCfg').onclick = () => {
+  saveCfg({ owner: $('cfOwner').value.trim(), repo: $('cfRepo').value.trim(), branch: ($('cfBranch').value.trim() || 'main'), token: $('cfToken').value.trim() });
+  $('cfgMsg').className = 'msg ok'; $('cfgMsg').textContent = 'Tersimpan.';
+  refreshAdmin();
+};
+async function refreshAdmin() {
+  try {
+    const v = await getJson('version.json');
+    $('statVer').textContent = v.version || '-';
+    $('statPak').textContent = v.pak_file || '-';
+    $('statFlist').textContent = v.flist_file || '-';
+    if (!$('tPak').value) $('tPak').value = v.pak_file || '';
+    if (!$('tFlist').value) $('tFlist').value = v.flist_file || '';
+    if (!$('tVer').value) $('tVer').value = v.version || '';
+    if (!$('tDetail').value) $('tDetail').value = v.detail || '';
+  } catch { $('statVer').textContent = 'belum ada'; }
+  try { const w = await getJson('waring.json'); if (!$('tWarn').value) $('tWarn').value = w.notice_vi || w.warning || ''; } catch {}
+  await renderKeys();
+}
+
+// --- upload mod ---
+let selPak = null, selFlist = null;
+function markDz() {
+  $('dzPak').classList.toggle('has', !!selPak);
+  $('dzPak').firstChild.textContent = selPak ? '📦 ' + selPak.name : '📦 Klik/pilih file .pak';
+  $('dzFlist').classList.toggle('has', !!selFlist);
+  $('dzFlist').firstChild.textContent = selFlist ? '📄 ' + selFlist.name : '📄 Klik/pilih file .flist';
+}
+$('dzPak').onclick = () => $('fPak').click();
+$('dzFlist').onclick = () => $('fFlist').click();
+$('fPak').onchange = e => { selPak = e.target.files[0] || null; if (selPak && !$('tPak').value) $('tPak').value = selPak.name; markDz(); };
+$('fFlist').onchange = e => { selFlist = e.target.files[0] || null; if (selFlist && !$('tFlist').value) $('tFlist').value = selFlist.name; markDz(); };
+
+$('btnUpload').onclick = async () => {
+  const btn = $('btnUpload'); btn.disabled = true;
+  try {
+    const ver = $('tVer').value.trim() || 'v1.0.0';
+    const pakName = $('tPak').value.trim(), flistName = $('tFlist').value.trim();
+    if (!pakName || !flistName) throw new Error('Nama file PAK & FLIST wajib diisi.');
+    if (selPak) { log('Upload ' + pakName + '...'); await putFile(pakName, await fileB64(selPak), `Upload PAK ${ver}`); log('PAK OK', 'ok'); }
+    if (selFlist) { log('Upload ' + flistName + '...'); await putFile(flistName, await fileB64(selFlist), `Upload FLIST ${ver}`); log('FLIST OK', 'ok'); }
+    const vj = { pak_file: pakName, flist_file: flistName, version: ver, update_date: $('tDate').value.trim(), detail: $('tDetail').value.trim() };
+    await putFile('version.json', b64(JSON.stringify(vj, null, 2)), `Update version.json ${ver}`);
+    const warn = $('tWarn').value.trim();
+    if (warn) await putFile('waring.json', b64(JSON.stringify({ warning: warn, notice_vi: warn, update_date: vj.update_date }, null, 2)), `Update waring.json ${ver}`);
+    log('Semua terupload.', 'ok');
+    await refreshAdmin();
+  } catch (e) { log('ERROR: ' + e.message, 'err'); alert(e.message); }
+  btn.disabled = false;
+};
+
+// --- keys ---
+async function renderKeys() {
+  let list = [];
+  try { list = (await getJson('keys.json')).keys || []; } catch {}
+  const box = $('keyList');
+  const active = list.filter(k => k.aktif !== false && (!k.expired || k.expired >= todayStr()));
+  $('statKeys').textContent = active.length + '/' + list.length;
+  if (!list.length) { box.innerHTML = '<div style="color:#64748b;font-size:.8rem">Belum ada key. Generate pertama di atas.</div>'; return; }
+  box.innerHTML = list.map(k => `<div class="key-item">
+    <div><b>${k.key}</b><span class="meta">${k.nama || '-'} · exp ${k.expired || 'Lifetime'} · <span class="${k.aktif === false ? 'bad' : 'good'}">${k.aktif === false ? 'NONAKTIF' : 'AKTIF'}</span></span></div>
+    <div><button class="danger" onclick="toggleKey('${k.key}')">${k.aktif === false ? 'Aktifkan' : 'Nonaktifkan'}</button></div>
+  </div>`).join('');
+}
+$('btnGenKey').onclick = async () => {
+  try {
+    const key = genKey();
+    let json = { keys: [] };
+    try { json = await getJson('keys.json'); } catch {}
+    json.keys = json.keys || [];
+    json.keys.push({ key, nama: $('kName').value.trim() || 'Member', expired: $('kExp').value || '', aktif: true });
+    await putFile('keys.json', b64(JSON.stringify(json, null, 2)), 'Add key ' + key);
+    $('keyMsg').className = 'msg ok'; $('keyMsg').textContent = 'Key dibuat: ' + key;
+    $('kName').value = ''; $('kExp').value = '';
+    await renderKeys();
+  } catch (e) { $('keyMsg').className = 'msg err'; $('keyMsg').textContent = 'Gagal: ' + e.message; }
+};
+window.toggleKey = async (key) => {
+  try {
+    const json = await getJson('keys.json');
+    const k = (json.keys || []).find(x => x.key === key);
+    if (!k) return;
+    k.aktif = k.aktif === false;
+    await putFile('keys.json', b64(JSON.stringify(json, null, 2)), (k.aktif ? 'Enable' : 'Disable') + ' key ' + key);
+    await renderKeys();
+  } catch (e) { alert(e.message); }
+};
+
+loadAdminCfg();
+</script>
+</body>
+</html>

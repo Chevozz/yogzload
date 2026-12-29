@@ -1,5 +1,16 @@
 {
   "keys": [
-    { "key": "YOGZ-DEMO-0000-0001", "nama": "Demo", "expired": "2099-12-31", "aktif": true }
+    {
+      "key": "YOGZ-DEMO-0000-0001",
+      "nama": "Demo",
+      "expired": "2099-12-31",
+      "aktif": true
+    },
+    {
+      "key": "YOGZ-PT83-QLUS-UEV4",
+      "nama": "bagas",
+      "expired": "2026-12-31",
+      "aktif": true
+    }
   ]
 }
